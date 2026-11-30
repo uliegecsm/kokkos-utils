@@ -39,8 +39,11 @@ public:
     void operator()(const PushRegionEvent& event)
     {
         if(all_matched()) return;
-
+#if (defined(KOKKOS_COMPILER_NVCC) && KOKKOS_COMPILER_NVCC <= 1350)
+        const auto matched = matchers.at(current)(event);
+#else
         const auto matched = matchers.at(current).operator()(event);
+#endif
 
         if(matched)
             timers.at(current).start();
@@ -50,8 +53,11 @@ public:
     void operator()(const PopRegionEvent& event)
     {
         if(all_matched()) return;
-
+#if (defined(KOKKOS_COMPILER_NVCC) && KOKKOS_COMPILER_NVCC <= 1350)
+        const auto matched = matchers.at(current)(event);
+#else
         const auto matched = matchers.at(current).operator()(event);
+#endif
 
         if(matched)
         {

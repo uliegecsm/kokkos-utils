@@ -57,9 +57,17 @@ struct ListenerModelCallOperator : public ListenerConceptCallOperator<EventType>
     {
         // Distinguish between a callable object that is a function object and one that is a shared pointer.
         if constexpr (std::is_invocable_v<decltype(static_cast<const ListenerModel*>(this)->callable), const EventType&>) {
+#if (defined(KOKKOS_COMPILER_NVCC) && KOKKOS_COMPILER_NVCC <= 1350)
+            static_cast<const ListenerModel*>(this)->callable(event);
+#else
             static_cast<const ListenerModel*>(this)->callable.operator()(event);
+#endif
         } else {
+#if (defined(KOKKOS_COMPILER_NVCC) && KOKKOS_COMPILER_NVCC <= 1350)
+            (*static_cast<const ListenerModel*>(this)->callable)(event);
+#else
             static_cast<const ListenerModel*>(this)->callable->operator()(event);
+#endif
         }
     };
 };
@@ -242,7 +250,11 @@ public:
     void dispatch(const EventType& event) const {
         for (const auto& listener: this->listeners) {
             if (const auto* const callable = dynamic_cast<const impl::ListenerConceptCallOperator<EventType>*>(listener.get()); callable != nullptr) {
+#if (defined(KOKKOS_COMPILER_NVCC) && KOKKOS_COMPILER_NVCC <= 1350)
+                (*callable)(event);
+#else
                 callable->operator()(event);
+#endif
             }
         }
     }
@@ -464,7 +476,11 @@ private:
     void dispatch_registered_callbacks(const EventType& event) const
     {
         for (const auto& listener : get<Kokkos::utils::impl::type_list_index_v<EventType, EventTypeList>>(registered_callbacks)) {
+#if (defined(KOKKOS_COMPILER_NVCC) && KOKKOS_COMPILER_NVCC <= 1350)
+            (*listener)(event);
+#else
             listener->operator()(event);
+#endif
         }
     }
 
