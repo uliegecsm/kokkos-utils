@@ -17,7 +17,7 @@ RUN <<EOF
 
     python3 -m venv $VIRTUAL_ENV
 
-    python3 -m pip install system-helpers
+    python3 -m pip install system-helpers>=0.0.4
 
     apt-helpers clean
 EOF
